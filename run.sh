@@ -10,7 +10,7 @@ SYNC_SOURCE=$5
 NGINX_GCLB_IP=${NGINX_GCLB_IP:-34.36.36.12} # bs.info
 
 if [ -z "$FLAVOR" ] || [ ! -d /srv/explorer/static/$FLAVOR ]; then
-    echo "Please provide bitcoin-mainnet, bitcoin-testnet, bitcoin-testnet4, bitcoin-signet, bitcoin-regtest, liquid-mainnet, liquid-testnet or liquid-regtest as a parameter"
+    echo "Please provide bitcoin-mainnet, bitcoin-testnet, bitcoin-testnet4, bitcoin-signet, bitcoin-regtest, liquid-mainnet, liquid-testnet, liquid-regtest, litecoin-mainnet, litecoin-testnet, litecoin-regtest, dogecoin-mainnet, dogecoin-testnet or dogecoin-regtest as a parameter"
     echo "For example run.sh bitcoin-mainnet explorer"
     exit 1
 fi
@@ -39,6 +39,14 @@ elif [ "$DAEMON-$NETWORK" == "bitcoin-regtest" ]; then
   DAEMON_DIR="$DAEMON_DIR/regtest"
 elif [ "$DAEMON-$NETWORK" == "liquid-regtest" ]; then
   DAEMON_DIR="$DAEMON_DIR/liquidregtest"
+elif [ "$DAEMON-$NETWORK" == "litecoin-testnet" ]; then
+  DAEMON_DIR="$DAEMON_DIR/testnet4"
+elif [ "$DAEMON-$NETWORK" == "litecoin-regtest" ]; then
+  DAEMON_DIR="$DAEMON_DIR/regtest"
+elif [ "$DAEMON-$NETWORK" == "dogecoin-testnet" ]; then
+  DAEMON_DIR="$DAEMON_DIR/testnet3"
+elif [ "$DAEMON-$NETWORK" == "dogecoin-regtest" ]; then
+  DAEMON_DIR="$DAEMON_DIR/regtest"
 fi
 
 
@@ -271,7 +279,7 @@ cp /srv/explorer/source/contrib/runits/nodedaemon-log-config.runit /data/logs/no
 chmod +x /etc/service/${DAEMON}/run
 
 if [ "${NETWORK}" == "regtest" ] && [ -z "${NO_REGTEST_MINING}" ]; then
-    if [ "${DAEMON}" != "liquid" ]; then
+    if [ "${DAEMON}" == "bitcoin" ]; then
         /srv/explorer/bitcoin/bin/bitcoind -conf=/data/.bitcoin.conf -datadir=/data/bitcoin -daemon -regtest
     else
         /srv/explorer/$DAEMON/bin/${DAEMON}d -conf=/data/.$DAEMON.conf -datadir=/data/$DAEMON -daemon

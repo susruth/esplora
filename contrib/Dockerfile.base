@@ -60,9 +60,29 @@ RUN if [ "${TARGETARCH}" = "arm64" ]; then \
  && mv /srv/explorer/liquid/bin/{elements-cli,liquid-cli} \
  && rm elements.tar.gz
 
+ENV VERSION_LITECOIN=0.21.4
+RUN if [ "${TARGETARCH}" = "arm64" ]; then \
+   curl -sL -o litecoin.tar.gz "https://download.litecoin.org/litecoin-${VERSION_LITECOIN}/linux/litecoin-${VERSION_LITECOIN}-aarch64-linux-gnu.tar.gz"; \
+   else \
+   curl -sL -o litecoin.tar.gz "https://download.litecoin.org/litecoin-${VERSION_LITECOIN}/linux/litecoin-${VERSION_LITECOIN}-x86_64-linux-gnu.tar.gz"; \
+   fi \
+ && tar xzf litecoin.tar.gz -C /srv/explorer \
+ && ln -s "/srv/explorer/litecoin-${VERSION_LITECOIN}" /srv/explorer/litecoin \
+ && rm litecoin.tar.gz
+
+ENV VERSION_DOGECOIN=1.14.9
+RUN if [ "${TARGETARCH}" = "arm64" ]; then \
+   curl -sL -o dogecoin.tar.gz "https://github.com/dogecoin/dogecoin/releases/download/v${VERSION_DOGECOIN}/dogecoin-${VERSION_DOGECOIN}-aarch64-linux-gnu.tar.gz"; \
+   else \
+   curl -sL -o dogecoin.tar.gz "https://github.com/dogecoin/dogecoin/releases/download/v${VERSION_DOGECOIN}/dogecoin-${VERSION_DOGECOIN}-x86_64-linux-gnu.tar.gz"; \
+   fi \
+ && tar xzf dogecoin.tar.gz -C /srv/explorer \
+ && ln -s "/srv/explorer/dogecoin-${VERSION_DOGECOIN}" /srv/explorer/dogecoin \
+ && rm dogecoin.tar.gz
+
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain 1.75.0
 RUN source /root/.cargo/env \
- && mkdir -p /srv/explorer/electrs{,_liquid} \
+ && mkdir -p /srv/explorer/electrs{,_liquid,_litecoin,_dogecoin} \
  && git clone --no-checkout https://github.com/blockstream/electrs.git \
  && (cd electrs \
  && git checkout fee74a0450bc28f50f89d8115c8434844088d469 \
@@ -71,6 +91,13 @@ RUN source /root/.cargo/env \
  && cargo install --root /srv/explorer/electrs_liquid --locked --path . --features electrum-discovery,liquid \
     ) \
  && rm -fr electrs \
+ && git clone --no-checkout https://github.com/susruth/electrs.git electrs-altcoin \
+ && (cd electrs-altcoin \
+ && git checkout new-index \
+ && cargo install --root /srv/explorer/electrs_litecoin --locked --path . --features electrum-discovery,litecoin \
+ && cargo install --root /srv/explorer/electrs_dogecoin --locked --path . --features electrum-discovery,dogecoin \
+    ) \
+ && rm -fr electrs-altcoin \
  && strip /srv/explorer/electrs_*/bin/electrs
 
 # Install websocat v1.9.0 with none of the default features, which aren't needed (ssl, subprocess support and stdio support)
