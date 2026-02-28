@@ -53,7 +53,19 @@ RUN source /root/.nvm/nvm.sh \
  && DEST=/srv/explorer/static/liquid-testnet-blockstream \
     npm run dist -- liquid-testnet blockstream \
  && DEST=/srv/explorer/static/liquid-regtest-blockstream \
-    npm run dist -- liquid-regtest blockstream
+    npm run dist -- liquid-regtest blockstream \
+ && DEST=/srv/explorer/static/litecoin-mainnet \
+    npm run dist -- litecoin-mainnet \
+ && DEST=/srv/explorer/static/litecoin-testnet \
+    npm run dist -- litecoin-testnet \
+ && DEST=/srv/explorer/static/litecoin-regtest \
+    npm run dist -- litecoin-regtest \
+ && DEST=/srv/explorer/static/dogecoin-mainnet \
+    npm run dist -- dogecoin-mainnet \
+ && DEST=/srv/explorer/static/dogecoin-testnet \
+    npm run dist -- dogecoin-testnet \
+ && DEST=/srv/explorer/static/dogecoin-regtest \
+    npm run dist -- dogecoin-regtest
 
 # symlink the libwally wasm files into liquid's www directories (for client-side unblinding)
 RUN for dir in /srv/explorer/static/liquid*; do ln -s /srv/wally_wasm $dir/libwally; done
