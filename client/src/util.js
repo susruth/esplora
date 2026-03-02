@@ -11,6 +11,7 @@ const BLIND_PREFIX = +process.env.BLIND_PREFIX || 0x0c
     , qrPrefix = process.env.IS_ELEMENTS ? 'liquidnetwork'
                 : process.env.IS_LITECOIN ? 'litecoin'
                 : process.env.IS_DOGECOIN ? 'dogecoin'
+                : process.env.IS_ZCASH    ? 'zcash'
                 : 'bitcoin'
 
 // not null or undefined
